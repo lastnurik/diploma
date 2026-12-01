@@ -1,16 +1,16 @@
 # Technology Comparison
 
-**Status, 22 October 2026:** Provisional choices for one bounded top-down 2D game family, not benchmarked or installed. We compare three decisions with three alternatives each. The deciding criteria are fidelity to the requested actions, a complete playable result, inspectable validation and recovery, and delivery effort for three students. Source analyses: [server and jobs](technology/server-and-jobs.md), [AI generation](technology/ai-generation.md), [browser runtime](technology/browser-runtime.md).
+**Status:** The October 2026 comparison covers three decisions for one bounded top-down 2D game family. The [local backend](../backend/README.md) uses FastAPI and SQLite, while the table below compares wider deployment options. The deciding criteria are fidelity to the requested actions, a complete playable result, inspectable validation and recovery, and delivery effort for three students. See the source analyses for [server and jobs](technology/server-and-jobs.md), [AI generation](technology/ai-generation.md), and [browser runtime](technology/browser-runtime.md).
 
 ## 1. Server and asynchronous work
 
 | Option | Fit and main tradeoff |
 | --- | --- |
-| **Spring Boot + PostgreSQL + RabbitMQ + Python worker — provisional choice** | Fits the platform and AI owners' Java/Python experience and separates job ownership from generation. More services and a cross-language contract must be tested. [S1][S2] |
-| FastAPI + PostgreSQL + Celery/Redis | Shared Python types can simplify integration, but platform ownership shifts away from the backend owner's stronger Java/Spring background. Broker state cannot replace the project record. [S3][S4] |
+| Spring Boot + PostgreSQL + RabbitMQ + Python worker | Separates job ownership from generation, but adds a second application language, more services and a cross-language contract that must be tested. [S1][S2] |
+| FastAPI + PostgreSQL + Celery/Redis | Aligns with the agreed Python stack and can share validation tooling while keeping platform and AI modules separate. Broker state cannot replace the project record. [S3][S4] |
 | Go/Gin + PostgreSQL + Asynq/Redis + Python service | Feasible retries and deadlines, but adds a Go-worker/Python-service boundary. [S5][S6] |
 
-The API must return project/version/job IDs promptly, while the database records durable status. A queue handoff or worker failure cannot silently strand a job or publish twice. An integration spike must test recovery and idempotency before choosing the stack.
+The API returns story/version/job IDs promptly, while the database records durable status. A wider deployment spike must test recovery and idempotency across separate database, queue and worker services.
 PostgreSQL is held constant across these options; this table does not claim a separate database comparison.
 
 ## 2. Game generation and validation

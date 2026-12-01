@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "GameGen worker result v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contractVersion", "jobId", "storyId", "version", "specVersion", "outcome"],
+  "properties": {
+    "contractVersion": {"const": "1.0.0"},
+    "jobId": {"$ref": "#/$defs/id"},
+    "storyId": {"$ref": "#/$defs/id"},
+    "version": {"type": "integer", "minimum": 1, "maximum": 2147483647},
+    "specVersion": {"const": "0.1.0"},
+    "outcome": {"enum": ["candidate", "failed", "unverified"]},
+    "specJson": {"type": "string", "minLength": 2, "maxLength": 65536},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$", "minLength": 64, "maxLength": 64},
+    "errorCode": {"enum": ["WORKER_UNAVAILABLE", "WORKER_TIMEOUT", "WORKER_OUTPUT_INVALID", "SPEC_INVALID", "SPEC_SEMANTICS_INVALID", "ENDING_UNREACHABLE", "ENDING_UNVERIFIED", "UNSUPPORTED_STORY", "UNSAFE_CONTENT", "GENERATION_FAILED"]}
+  },
+  "oneOf": [
+    {
+      "properties": {"outcome": {"const": "candidate"}, "errorCode": false},
+      "required": ["specJson", "sha256"]
+    },
+    {
+      "properties": {"outcome": {"const": "failed"}, "specJson": false, "sha256": false, "errorCode": {"not": {"const": "ENDING_UNVERIFIED"}}},
+      "required": ["errorCode"]
+    },
+    {
+      "properties": {"outcome": {"const": "unverified"}, "specJson": false, "sha256": false, "errorCode": {"const": "ENDING_UNVERIFIED"}},
+      "required": ["errorCode"]
+    }
+  ],
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$", "minLength": 36, "maxLength": 36}
+  }
+}

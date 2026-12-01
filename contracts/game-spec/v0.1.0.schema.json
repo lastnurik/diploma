@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AI GameGen game specification v0.1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "title", "premise", "genreIntent", "goal", "instructions", "scene", "entities", "initialFlags", "actions", "endings", "simplifications"],
+  "properties": {
+    "schemaVersion": {"const": "0.1.0"},
+    "title": {"$ref": "#/$defs/label"},
+    "premise": {"$ref": "#/$defs/description"},
+    "genreIntent": {"$ref": "#/$defs/label"},
+    "goal": {"$ref": "#/$defs/description"},
+    "instructions": {"$ref": "#/$defs/description"},
+    "scene": {"$ref": "#/$defs/scene"},
+    "entities": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "items": {"$ref": "#/$defs/entity"}
+    },
+    "initialFlags": {"$ref": "#/$defs/flags", "type": "object", "minProperties": 1},
+    "actions": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "items": {"$ref": "#/$defs/action"}
+    },
+    "endings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["win"],
+      "properties": {
+        "win": {"$ref": "#/$defs/ending"},
+        "lose": {"$ref": "#/$defs/ending"}
+      }
+    },
+    "simplifications": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {"$ref": "#/$defs/simplification"}
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "maxLength": 32,
+      "pattern": "^[a-z]",
+      "not": {"pattern": "[^a-z0-9-]"}
+    },
+    "label": {"type": "string", "maxLength": 80, "pattern": "[^ \t\n\r\f\u000b]"},
+    "description": {"type": "string", "maxLength": 400, "pattern": "[^ \t\n\r\f\u000b]"},
+    "cell": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {"type": "integer", "minimum": 0, "maximum": 15}
+    },
+    "scene": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tiles", "startCell"],
+      "properties": {
+        "tiles": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16,
+            "not": {"pattern": "[^.#]"}
+          }
+        },
+        "startCell": {"$ref": "#/$defs/cell"}
+      }
+    },
+    "entity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "label", "cell"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "kind": {"enum": ["prop", "item", "character"]},
+        "label": {"$ref": "#/$defs/label"},
+        "cell": {"$ref": "#/$defs/cell"},
+        "collectedFlag": true
+      },
+      "if": {"properties": {"kind": {"const": "item"}}, "required": ["kind"]},
+      "then": {
+        "required": ["collectedFlag"],
+        "properties": {"collectedFlag": {"$ref": "#/$defs/id"}}
+      },
+      "else": {"properties": {"collectedFlag": false}}
+    },
+    "flags": {
+      "type": "object",
+      "maxProperties": 8,
+      "propertyNames": {"$ref": "#/$defs/id"},
+      "additionalProperties": {"type": "boolean"}
+    },
+    "action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "label", "target", "requires", "sets", "text"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "kind": {"enum": ["inspect", "collect", "interact", "choose"]},
+        "label": {"$ref": "#/$defs/label"},
+        "target": {"$ref": "#/$defs/id"},
+        "requires": {"$ref": "#/$defs/flags"},
+        "sets": {"$ref": "#/$defs/flags"},
+        "text": {"$ref": "#/$defs/description"}
+      }
+    },
+    "ending": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["when", "text"],
+      "properties": {
+        "when": {"$ref": "#/$defs/flags", "type": "object", "minProperties": 1},
+        "text": {"$ref": "#/$defs/description"}
+      }
+    },
+    "simplification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["requested", "replacement", "reason"],
+      "properties": {
+        "requested": {"$ref": "#/$defs/description"},
+        "replacement": {"$ref": "#/$defs/description"},
+        "reason": {"$ref": "#/$defs/description"}
+      }
+    }
+  }
+}

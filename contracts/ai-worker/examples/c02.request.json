@@ -1,0 +1,8 @@
+{
+  "contractVersion": "1.0.0",
+  "jobId": "198623e8-18b5-4f63-91fd-e369fdb0aa52",
+  "storyId": "daf553e2-680d-4f09-851b-04aec629861b",
+  "version": 1,
+  "specVersion": "0.1.0",
+  "story": "You are a detective in a museum after a painting disappears. Inspect the empty frame and the guard's desk, find the torn ticket, then choose which of two visitors to question. Finish when you present the ticket to the guard and identify the suspect."
+}

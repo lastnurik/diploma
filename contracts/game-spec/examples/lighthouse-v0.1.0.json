@@ -1,0 +1,57 @@
+{
+  "schemaVersion": "0.1.0",
+  "title": "The Lighthouse Key",
+  "premise": "A keeper wakes on the shore and finds the lighthouse door locked. A brass key is hidden near the boat.",
+  "genreIntent": "adventure",
+  "goal": "Open the lighthouse and reach the lamp.",
+  "instructions": "Move with the arrow keys. Inspect the boat, collect the key, then use it at the lighthouse door.",
+  "scene": {
+    "tiles": [
+      "....",
+      ".##."
+    ],
+    "startCell": [0, 0]
+  },
+  "entities": [
+    {"id": "boat", "kind": "prop", "label": "Rowboat", "cell": [0, 0]},
+    {"id": "brass-key", "kind": "item", "label": "Brass key", "cell": [0, 1], "collectedFlag": "has-key"},
+    {"id": "lighthouse-door", "kind": "prop", "label": "Lighthouse door", "cell": [3, 0]}
+  ],
+  "initialFlags": {"found-key": false, "has-key": false, "door-open": false},
+  "actions": [
+    {
+      "id": "inspect-boat",
+      "kind": "inspect",
+      "label": "Inspect the boat",
+      "target": "boat",
+      "requires": {},
+      "sets": {"found-key": true},
+      "text": "Beneath the bow, a brass key glints near the water."
+    },
+    {
+      "id": "take-key",
+      "kind": "collect",
+      "label": "Pick up the key",
+      "target": "brass-key",
+      "requires": {"found-key": true},
+      "sets": {},
+      "text": "You tuck the brass key into your pocket."
+    },
+    {
+      "id": "open-door",
+      "kind": "interact",
+      "label": "Unlock the lighthouse door",
+      "target": "lighthouse-door",
+      "requires": {"has-key": true},
+      "sets": {"door-open": true},
+      "text": "The lock clicks. The lighthouse door swings open."
+    }
+  ],
+  "endings": {
+    "win": {
+      "when": {"door-open": true},
+      "text": "The lighthouse lamp is within reach, ready to guide boats home."
+    }
+  },
+  "simplifications": []
+}

@@ -1,0 +1,9 @@
+{
+  "contractVersion": "1.0.0",
+  "jobId": "198623e8-18b5-4f63-91fd-e369fdb0aa52",
+  "storyId": "daf553e2-680d-4f09-851b-04aec629861b",
+  "version": 1,
+  "specVersion": "0.1.0",
+  "outcome": "failed",
+  "errorCode": "GENERATION_FAILED"
+}

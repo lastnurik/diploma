@@ -1,6 +1,6 @@
 # First Version Scope and Game Contract
 
-**Status, October 2026:** Proposed first-version design boundary. Technology and supervisor assessment may revise it.
+**Status:** First-version design boundary and initial contract for team review. Technology and supervisor assessment may revise the wider project scope.
 
 ## First executable slice
 
@@ -18,23 +18,11 @@ Genre requested by the user is retained as intent and disclosed when the runtime
 
 Generated text and model output are untrusted inputs. The server validates them before storage/publication. The browser runtime does not execute model-generated JavaScript in the first slice. The security model and exact deployment controls require implementation review.
 
-## Proposed versioned specification
+## Versioned specification
 
-The contract is a design draft. Each field should eventually have a JSON Schema or equivalent strict validator, an explicit size limit and a documented default/error behavior.
+[Game specification v0.1.0](../../contracts/game-spec/README.md) defines the JSON Schema, limits, precise gameplay rules and first fixture. It uses one grid scene, built-in controls and visuals, and declarative actions and endings. `genreIntent` records the requested genre and `simplifications` describes any changes needed to fit supported mechanics.
 
-| Field | Meaning and proposed validation |
-| --- | --- |
-| `schemaVersion` | Version marker; reject unknown major versions. |
-| `title`, `premise`, `genreIntent` | Bounded user-facing text, with safe rendering. `genreIntent` records the request, not a guarantee of mechanics. |
-| `goal` | Text explaining the objective plus a machine-readable ending predicate. |
-| `scenes` | Non-empty bounded list of scene IDs, layout/tile data and starting scene; all references resolve. |
-| `entities` | Unique IDs, allowed type, initial state, allowed location and safe asset reference. |
-| `actions` | Supported action kind, actor/target, explicit preconditions and effects on declared state. Unknown operations are rejected. |
-| `winCondition`, `loseCondition` | Declarative predicates over reachable state; at least one reachable win condition is required. |
-| `simplifications` | List of requested mechanic, actual replacement and reason, shown to the user. Empty if none. |
-| `controls`, `instructions` | Mapped to supported inputs and visible before/during play. |
-
-The game data should be separated from platform metadata (user, project, version, job and artifact IDs). The same immutable specification version should be used by validator, evaluator and runtime. No draft schema is declared final until M, A and N agree on it and generated output can pass validation and run through the chosen client.
+Game data is separate from platform metadata such as user, project, version, job and artifact IDs. The validator, evaluator and runtime use the same immutable specification artifact. The team still needs to review this initial contract and confirm it with generated output running through the browser client.
 
 ## Job and error states
 

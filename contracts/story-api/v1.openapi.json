@@ -1,0 +1,124 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "AI GameGen Story API",
+    "version": "1.0.0",
+    "description": "Submit a story, poll the job, then give the runtime the exact published Game Spec. This first increment serves a trusted local workspace."
+  },
+  "servers": [{"url": "/"}],
+  "paths": {
+    "/api/v1/stories": {
+      "post": {
+        "operationId": "submitStory",
+        "summary": "Submit a story or generate another version",
+        "description": "Omit storyId to create a new story. Reuse an existing storyId with a new idempotency key to generate its next version. The same key and payload return the same job, including its latest status. The body limit is 65536 bytes.",
+        "parameters": [
+          {"name": "Idempotency-Key", "in": "header", "description": "Use a unique key for each deliberate generation. Reuse it only for transport retries of the same payload.", "schema": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[A-Za-z0-9._~-]+$"}}
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {"application/json": {
+            "schema": {"$ref": "#/components/schemas/StoryInput"},
+            "examples": {
+              "LighthouseKey": {"summary": "C01, supported by local fixture mode", "value": {"story": "A keeper wakes on a small shore. The lighthouse door is locked. Find the brass key near the boat, carry it to the lighthouse, and open the door. The story ends when the lamp inside becomes accessible."}},
+              "MuseumClue": {"summary": "C02, requires the real generation worker", "value": {"story": "You are a detective in a museum after a painting disappears. Inspect the empty frame and the guard's desk, find the torn ticket, then choose which of two visitors to question. Finish when you present the ticket to the guard and identify the suspect."}}
+            }
+          }}
+        },
+        "responses": {
+          "202": {"description": "Queued", "headers": {"Location": {"schema": {"type": "string"}}}, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Job"}, "examples": {"queued": {"$ref": "#/components/examples/Queued"}}}}},
+          "200": {"description": "Idempotent replay of the existing job", "headers": {"Location": {"schema": {"type": "string"}}}, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Job"}}}},
+          "400": {"$ref": "#/components/responses/Invalid"},
+          "404": {"$ref": "#/components/responses/NotFound"},
+          "409": {"$ref": "#/components/responses/Conflict"},
+          "413": {"$ref": "#/components/responses/TooLarge"},
+          "415": {"$ref": "#/components/responses/MediaType"},
+          "429": {"$ref": "#/components/responses/QueueFull"},
+          "503": {"$ref": "#/components/responses/Unavailable"}
+        }
+      }
+    },
+    "/api/v1/jobs/{jobId}": {
+      "get": {
+        "operationId": "readJob",
+        "summary": "Read generation status",
+        "parameters": [{"name": "jobId", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}],
+        "responses": {
+          "200": {"description": "Latest persisted status. Only ready has an artifact.", "content": {"application/json": {
+            "schema": {"$ref": "#/components/schemas/Job"},
+            "examples": {"queued": {"$ref": "#/components/examples/Queued"}, "processing": {"$ref": "#/components/examples/Processing"}, "ready": {"$ref": "#/components/examples/Ready"}, "failed": {"$ref": "#/components/examples/Failed"}, "unverified": {"$ref": "#/components/examples/Unverified"}}
+          }}},
+          "400": {"$ref": "#/components/responses/Invalid"},
+          "404": {"$ref": "#/components/responses/NotFound"},
+          "503": {"$ref": "#/components/responses/Unavailable"}
+        }
+      }
+    },
+    "/api/v1/artifacts/{artifactId}/game": {
+      "get": {
+        "operationId": "readGameSpec",
+        "summary": "Read the exact validated Game Spec for the runtime",
+        "parameters": [{"name": "artifactId", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}],
+        "responses": {
+          "200": {"description": "Immutable Game Spec JSON bytes", "headers": {"ETag": {"description": "Quoted SHA-256 of the response bytes", "schema": {"type": "string"}}}, "content": {"application/json": {"schema": {"$ref": "../game-spec/v0.1.0.schema.json"}}}},
+          "304": {"description": "The supplied ETag matches the stored game."},
+          "400": {"$ref": "#/components/responses/Invalid"},
+          "404": {"$ref": "#/components/responses/NotFound"},
+          "503": {"$ref": "#/components/responses/Unavailable"}
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "StoryInput": {
+        "type": "object", "additionalProperties": false, "required": ["story"],
+        "properties": {
+          "story": {"type": "string", "minLength": 1, "maxLength": 4000, "pattern": "[^\\u0000-\\u0020\\u0085\\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000\\uFEFF]"},
+          "storyId": {"type": "string", "format": "uuid", "minLength": 36, "maxLength": 36, "pattern": "^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$"}
+        }
+      },
+      "Job": {
+        "type": "object", "additionalProperties": false,
+        "required": ["jobId", "storyId", "version", "specVersion", "status", "createdAt", "updatedAt"],
+        "properties": {
+          "jobId": {"type": "string", "format": "uuid"},
+          "storyId": {"type": "string", "format": "uuid"},
+          "version": {"type": "integer", "minimum": 1},
+          "specVersion": {"const": "0.1.0"},
+          "status": {"enum": ["queued", "processing", "ready", "failed", "unverified"]},
+          "createdAt": {"type": "string", "format": "date-time"},
+          "updatedAt": {"type": "string", "format": "date-time"},
+          "error": {"$ref": "#/components/schemas/Problem"},
+          "artifact": {"$ref": "#/components/schemas/Artifact"}
+        },
+        "oneOf": [
+          {"properties": {"status": {"enum": ["queued", "processing"]}, "error": false, "artifact": false}},
+          {"properties": {"status": {"const": "ready"}, "error": false}, "required": ["artifact"]},
+          {"properties": {"status": {"enum": ["failed", "unverified"]}, "artifact": false}, "required": ["error"]}
+        ]
+      },
+      "Problem": {"type": "object", "additionalProperties": false, "required": ["code", "message"], "properties": {"code": {"type": "string"}, "message": {"type": "string"}}},
+      "Artifact": {
+        "type": "object", "additionalProperties": false, "required": ["artifactId", "sha256", "source", "gameUrl"],
+        "properties": {"artifactId": {"type": "string", "format": "uuid"}, "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$", "minLength": 64, "maxLength": 64}, "source": {"enum": ["demo-fixture", "worker"]}, "gameUrl": {"type": "string", "format": "uri-reference"}}
+      }
+    },
+    "responses": {
+      "Invalid": {"description": "Invalid JSON, input or identifier (INVALID_REQUEST)", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Problem"}}}},
+      "NotFound": {"description": "Unknown story, job or published artifact (NOT_FOUND)", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Problem"}}}},
+      "Conflict": {"description": "Idempotency key belongs to a different payload (IDEMPOTENCY_CONFLICT), or version limit reached (VERSION_LIMIT)", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Problem"}}}},
+      "TooLarge": {"description": "Request exceeded the body limit (REQUEST_TOO_LARGE)", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Problem"}}}},
+      "MediaType": {"description": "Only UTF-8 application/json is accepted (UNSUPPORTED_MEDIA_TYPE)", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Problem"}}}},
+      "QueueFull": {"description": "The 32-job active queue is full (QUEUE_FULL)", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Problem"}}}},
+      "Unavailable": {"description": "Generation is disabled or the workspace is temporarily unavailable (GENERATION_DISABLED or WORKSPACE_UNAVAILABLE)", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Problem"}}}}
+    },
+    "examples": {
+      "Queued": {"value": {"jobId": "198623e8-18b5-4f63-91fd-e369fdb0aa52", "storyId": "daf553e2-680d-4f09-851b-04aec629861b", "version": 1, "specVersion": "0.1.0", "status": "queued", "createdAt": "2026-11-30T04:15:00Z", "updatedAt": "2026-11-30T04:15:00Z"}},
+      "Processing": {"value": {"jobId": "198623e8-18b5-4f63-91fd-e369fdb0aa52", "storyId": "daf553e2-680d-4f09-851b-04aec629861b", "version": 1, "specVersion": "0.1.0", "status": "processing", "createdAt": "2026-11-30T04:15:00Z", "updatedAt": "2026-11-30T04:15:01Z"}},
+      "Ready": {"value": {"jobId": "198623e8-18b5-4f63-91fd-e369fdb0aa52", "storyId": "daf553e2-680d-4f09-851b-04aec629861b", "version": 1, "specVersion": "0.1.0", "status": "ready", "createdAt": "2026-11-30T04:15:00Z", "updatedAt": "2026-11-30T04:15:02Z", "artifact": {"artifactId": "354625d2-c2b2-4f43-b63d-ac49b8dbb5a9", "sha256": "9034bc7616feb5fcf62908a521182d86ca9b7c357d399199b0d39f8b9adf15f4", "source": "demo-fixture", "gameUrl": "/api/v1/artifacts/354625d2-c2b2-4f43-b63d-ac49b8dbb5a9/game"}}},
+      "Failed": {"value": {"jobId": "198623e8-18b5-4f63-91fd-e369fdb0aa52", "storyId": "daf553e2-680d-4f09-851b-04aec629861b", "version": 1, "specVersion": "0.1.0", "status": "failed", "createdAt": "2026-11-30T04:15:00Z", "updatedAt": "2026-11-30T04:15:02Z", "error": {"code": "ENDING_UNREACHABLE", "message": "The generated game has no reachable winning ending."}}},
+      "Unverified": {"value": {"jobId": "198623e8-18b5-4f63-91fd-e369fdb0aa52", "storyId": "daf553e2-680d-4f09-851b-04aec629861b", "version": 1, "specVersion": "0.1.0", "status": "unverified", "createdAt": "2026-11-30T04:15:00Z", "updatedAt": "2026-11-30T04:15:02Z", "error": {"code": "ENDING_UNVERIFIED", "message": "A reachable winning ending could not be verified within the search limit."}}}
+    }
+  }
+}
