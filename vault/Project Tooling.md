@@ -13,7 +13,7 @@ source:
   - "AGENTS.md: Local hook setup"
 status: verified
 reviewed: 2026-12-08
-revision: 9a8cf9d1adf82e9fc9826a11ad281df4bccad6fc
+revision: b48584db0a02fed930500fe230e3d13dd2eebc52
 ---
 
 # Project Tooling
