@@ -29,7 +29,7 @@ revision: 7779c1daf7c06083bf2d374e251ea8e522eb6904
 - **SQLite:** queue and artifacts share one exclusive workspace, with no broker handoff (`store.py: JobStore.enqueue, JobStore.claim_next`). [[Job Store]] owns recovery and migrations; [[Architecture]] owns deployment trust.
 - **JSON Schema:** strict parsing, shape checks and semantic gameplay checks are separate layers (`contracts.py: strict_json, SchemaValidator`; `validation.py: ArtifactValidator.verify`). [[Contract Loading]] and [[Game Validation]] own those boundaries.
 
-[[Browser Runtime]] records the provisional engine choice and alternatives (proposed; `docs/technology-comparison.md: 3. Browser game runtime`).
+[[Browser Runtime]] records the engine choice (Phaser 3, gated by the fixture proof of concept, PixiJS 8 fallback) and alternatives; not installed (proposed; `docs/technology-comparison.md: 3. Browser game runtime`).
 
 ## Supporting tools
 

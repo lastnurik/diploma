@@ -18,11 +18,11 @@ revision: 7779c1daf7c06083bf2d374e251ea8e522eb6904
 
 # Post-MVP Game Templates
 
-**Sequencing rule:** the MVP ships as a complete, finished project with **one** game type before any work on multiple game types begins. Game templates are the next version, not a parallel track. The earlier vault attributed this working proposal to Yessengeldi Nurgeldi on 2026-12-08, without a durable decision record. The cited requirements establish extension compatibility, not this exact sequencing decision; [[Open Questions]] records the missing decision provenance (proposed).
+**Sequencing rule:** the MVP ships as a complete, finished project with **one** game type before any work on multiple game types begins. Game templates are the next version, not a parallel track. The sequence was decided on 2026-12-08 and is recorded in [[Decisions#MVP decisions (2026-12-08)]]; the cited requirements establish only extension compatibility.
 
 ## What counts as the MVP
 
-The MVP is the first playable slice that the rest of this vault describes: one top-down grid adventure defined by Game Spec 0.1.0 ([[Game Spec]], [[Constrained Game Data]]), with a working path from story to a played ending. It is finished when the Must requirements in [[Requirements]] have evidence that satisfies [[Evaluation]]. That means a real generator ([[AI Generation]]), a browser runtime ([[Browser Runtime]]), an authoring interface ([[Authoring Interface]]), and a platform with validated publication ([[Architecture]]). Sources: `docs/decisions/scope-and-contract.md: First executable slice`, `docs/requirements.md: Functional requirements and acceptance`.
+The MVP is the first playable slice that the rest of this vault describes: one top-down grid adventure defined by Game Spec 0.1.0 ([[Game Spec]], [[Constrained Game Data]]), with a working path from story to a played ending. It is finished when the in-scope Must requirements in [[Requirements]] have evidence that satisfies [[Evaluation]]; accounts, authentication and per-user ownership are outside the MVP ([[Decisions#MVP decisions (2026-12-08)]]). That means a real generator ([[AI Generation]]), a browser runtime ([[Browser Runtime]]), an authoring interface ([[Authoring Interface]]), and a platform with validated publication ([[Architecture]]). Sources: `docs/decisions/scope-and-contract.md: First executable slice`, `docs/requirements.md: Functional requirements and acceptance`.
 
 Other genres stay inside the MVP's existing policy until then: map the request onto the grid adventure with a disclosed simplification, or fail openly ([[Story Fidelity]]).
 
@@ -41,7 +41,7 @@ None of this is in the repository's requirements or contracts today. The existin
 
 - **Existing foundations:** queue, idempotent submission and artifact delivery preserve identity and exact bytes plus a SHA-256 hash; each job stores a `spec_version`. Reuse across templates still requires the version/protocol decisions below (`store.py: _SCHEMA, JobStore.enqueue`).
 - **Single-type today:** `contracts.py: SPEC_VERSION` and `GAME_SPEC` name one version and one schema. `worker.py: JobRunner._generate` rejects any other version. The worker request pins `specVersion` to `"0.1.0"` (`v1.request.schema.json: /properties/specVersion`). `validation.py: ArtifactValidator._check_reachability` understands only grid tiles and flags. The story API accepts no game-type field ([[Story API]]).
-- **Per template you need:** a schema version, a validator with its own proof of a reachable ending, generator prompts, and a runtime renderer. Whether selection uses a new game-type field, version mapping or another representation is open in [[Open Questions]].
+- **Per template you need:** a schema version, a validator with its own proof of a reachable ending, generator prompts, and a runtime renderer. Whether selection uses a new game-type field, version mapping or another representation is decided when template work starts, not before.
 
 ## Guardrails for agents
 
@@ -50,4 +50,4 @@ None of this is in the repository's requirements or contracts today. The existin
 - Old artifacts must remain playable under the version they were validated against ([[Contract Loading]]). Template work must not reinterpret stored 0.1.0 games.
 - The completion proof is the hard part, not the backend wiring. The grid search proves a win for a finite flag/cell model. Physics or timing mechanics (jumps, racing) need a different argument, and the project has no method for that yet ([[Game Validation]]).
 
-[[Open Questions]] holds the unresolved template choices. [[Project Scope]] records the MVP boundary this note sequences after.
+[[Project Scope]] records the MVP boundary this note sequences after.

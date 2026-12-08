@@ -29,4 +29,4 @@ HTTP mode validates its endpoint at startup; plain HTTP is accepted only for rec
 
 Invalid settings stop initialization rather than creating failed jobs (`config.py: Settings.__post_init__, Settings.from_environment`; `api.py: create_app.lifespan`). Inspect the live validation code for allowed ranges instead of copying them here.
 
-There is no retry-limit setting or persisted attempt count. Adding one needs [[Job Store]] migration and [[Job Runner]] lifecycle decisions, listed without answers in [[Open Questions]]. [[Architecture]] explains why launch location and process count affect recovery.
+There is no retry-limit setting or persisted attempt count. The MVP's platform retry bound is zero ([[Decisions#MVP decisions (2026-12-08)]]); a post-MVP limit needs [[Job Store]] migration and the [[Job Runner]] retry design. [[Architecture]] explains why launch location and process count affect recovery.

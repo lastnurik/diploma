@@ -28,7 +28,7 @@ The provisional first slice narrows mechanics to a bounded top-down scene rather
 
 The local backend and static storyboard exist, while a real generator and browser interpreter remain separate integration work (verified backend: `api.py: create_app`, `worker.py: WorkerGateway`; verified static artifact: `prototype/index.html: #story, #play`). [[Architecture]] identifies built boundaries; [[Prototype]] identifies represented behavior.
 
-The root README routes the academic manuscript and presentation as submission artifacts; their existence is not evidence that their proposals were implemented (`README.md: Start here`). [[Requirements]] locates acceptance intent and [[Evaluation]] the evidence needed for delivery claims; sequencing is recorded below. [[Open Questions]] keeps scope and approval questions unresolved.
+The root README routes the academic manuscript and presentation as submission artifacts; their existence is not evidence that their proposals were implemented (`README.md: Start here`). [[Requirements]] locates acceptance intent and [[Evaluation]] the evidence needed for delivery claims; sequencing is recorded below. The MVP boundary is decided: one trusted local workspace, every Must requirement except accounts/authentication/per-user ownership, finished when each has evidence ([[Decisions#MVP decisions (2026-12-08)]]).
 
 ## Ownership
 
@@ -40,7 +40,7 @@ Use [[Index#Start by role]] for each area’s source/consumer routes; shared res
 
 One Agile increment proposes a real story → generated data → browser ending. Relative weeks are sequencing, not elapsed milestones: contract before producer/consumer work; durable API before live screens; validation before publication/play; all components before integration (`docs/project-plan.md: Project Plan, Part 4 — Integration`). [[Backlog Generation]] records the later, more explicit split between semantic validation, reachability and integrated evidence, along with workbook overwrite/formula hazards (`generate_project_backlog.py: TASKS`). [[Evaluation]] owns repeated runs against the first integrated generator, retained failures and fidelity judgments.
 
-The supervisor source records team-relayed October guidance: emphasize proposal/relevance, keep other initial sections concise and gather stronger input before settling requirements. Original message date/channel are missing; it records no approval of comparisons, requirements, architecture, evaluation or submission revision (`docs/supervisor-feedback.md: Supervisor Scope Guidance`). [[User Research]] owns stronger direct input and [[Open Questions]] retains scope confirmation and artifact review. New feedback needs a traceable record before attributing agreement.
+The supervisor source records team-relayed October guidance: emphasize proposal/relevance, keep other initial sections concise and gather stronger input before settling requirements. Original message date/channel are missing; it records no approval of comparisons, requirements, architecture, evaluation or submission revision (`docs/supervisor-feedback.md: Supervisor Scope Guidance`). [[User Research]] owns stronger direct input, and [[Evaluation#Evidence to collect]] lists the direct discussions and artifact reviews still needed. New feedback needs a traceable record before attributing agreement.
 
 ## Relevance hypothesis
 
@@ -48,4 +48,4 @@ Helping creators translate narratives into coherent playable rules is a hypothes
 
 ## After the first slice
 
-[[Post-MVP Game Templates]] records the working proposal to finish the single-family MVP before broader template work. Its detailed sequencing and attribution need a durable decision record; [[Open Questions]] retains that provenance gap. Current contracts implement only the grid family (`docs/decisions/scope-and-contract.md: First executable slice`; `contracts.py: SPEC_VERSION`).
+[[Post-MVP Game Templates]] records the decided sequence: finish the single-family MVP before any template work ([[Decisions#MVP decisions (2026-12-08)]]). Current contracts implement only the grid family (`docs/decisions/scope-and-contract.md: First executable slice`; `contracts.py: SPEC_VERSION`).

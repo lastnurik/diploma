@@ -1,6 +1,6 @@
 ---
 type: module
-summary: "WorkerGateway is the fixture/HTTP trust boundary; open for worker integration, protocol failures, hashing or retry identity changes."
+summary: "WorkerGateway is the fixture/HTTP trust boundary; open for worker integration, protocol failures, hashing or post-MVP retry identity changes."
 source:
   - "backend/gamegen_backend/worker.py: WorkerGateway, is_utf8_json, _MAX_RESPONSE_BYTES, _CONTRACT_VERSION"
   - "backend/gamegen_backend/api.py: create_app.lifespan"
@@ -29,7 +29,7 @@ Protocol identity separates worker `contractVersion`, game `specVersion` and sto
 - Schema rejection happens before identity mismatch checks. An unsupported spec version is invalid worker output, not necessarily `RESULT_MISMATCH` (`worker.py: WorkerGateway.generate`). [[Error Handling]] traces those distinctions.
 - Hash the UTF-8 `specJson` bytes, including whitespace. The 400,000-byte envelope ceiling differs from the 65,536-byte artifact ceiling; schema string length is not a UTF-8 byte check (`worker.py: WorkerGateway._call`; `validation.py: MAX_SPEC_BYTES`). [[Artifact]] follows the bytes through publication.
 - Non-200 responses, including redirects, fail. Redirect following and environment proxy configuration are disabled; compressed or non-JSON responses are rejected (`api.py: create_app.lifespan`, `worker.py: WorkerGateway._call`).
-- The HTTP deadline does not prove remote generation stopped. Automatic retry would need an answer to worker deduplication by job ID and the absence of an attempt field (inferred; `worker.py: WorkerGateway._call`; `contracts/ai-worker/README.md: AI Worker HTTP Contract v1`). [[Open Questions]] retains that decision.
+- The HTTP deadline does not prove remote generation stopped. Automatic retry would need an answer to worker deduplication by job ID and the absence of an attempt field (inferred; `worker.py: WorkerGateway._call`; `contracts/ai-worker/README.md: AI Worker HTTP Contract v1`). That is post-MVP retry design ([[Job Runner]]).
 - Stub mode matches only the OpenAPI calibration story after stripping surrounding whitespace and returns exact fixture bytes; other stories fail with `DEMO_STORY_UNSUPPORTED`. HTTP sends the original saved story (`worker.py: WorkerGateway.__init__, WorkerGateway.generate`). [[Evaluation]] owns the fixture evidence limit.
 
 [[Configuration]] owns mode, endpoint and deadline. [[AI Generation]] describes producer obligations that this adapter cannot establish.

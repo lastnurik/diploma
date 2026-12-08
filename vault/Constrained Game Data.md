@@ -20,7 +20,7 @@ The documented first-slice recommendation is versioned declarative game data int
 
 ## Rationale and limits
 
-A shared finite rule model makes independent reference and reachability checks possible before publication (verified; `validation.py: ArtifactValidator._check_reachability`). Its delivery advantage over generating executable game code remains a reasoned design hypothesis, not a measured result (inferred; `docs/technology/ai-generation.md: Evidence and decision limits`). [[Open Questions]] records that comparison gap.
+A shared finite rule model makes independent reference and reachability checks possible before publication (verified; `validation.py: ArtifactValidator._check_reachability`). Its delivery advantage over generating executable game code remains a reasoned design hypothesis, not a measured result (inferred; `docs/technology/ai-generation.md: Evidence and decision limits`). [[Evaluation#Evidence to collect]] records what to measure and what may not be claimed.
 
 The proposed tradeoff gives up unrestricted mechanics in exchange for a stable rules boundary. Broader genres need supported mechanics or an explicitly disclosed, acceptable simplification; a misleading adaptation should fail (proposed; `docs/decisions/scope-and-contract.md: First executable slice`). [[Story Fidelity]] separates that producer obligation from what the schema checks.
 

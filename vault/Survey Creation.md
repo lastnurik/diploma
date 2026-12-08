@@ -21,10 +21,10 @@ The Apps Script constructs the proposed creator questionnaire as a new unpublish
 - A required agreement checkbox and selection-count validation define instrument behavior, not an auditable recruitment/consent record (`create-google-survey.gs: createCreatorSurvey, addCheckbox`).
 - The script creates no linked spreadsheet or response destination, performs no publication step and analyzes no export (`create-google-survey.gs: createCreatorSurvey`). A logged responder URL alone is not evidence of a published collection.
 
-[[User Research]] identifies the intended questions about needs and acceptable simplifications; [[Open Questions]] retains recruitment, deployed settings and export-identity questions. Creating the instrument is separate from conducting or validating research.
+[[User Research]] identifies the intended questions about needs and acceptable simplifications; [[Evaluation#Evidence to collect]] lists the recruitment, deployed-settings and export-identity records still needed. Creating the instrument is separate from conducting or validating research.
 
 ## Collection evidence
 
-The source constructs an instrument; it is not a connected record of a live form. Interpretation needs deployed form identity, instrument revision, actual settings and linkage to the export (inferred; `docs/evidence/questionnaire.md: Collection and analysis`). [[Questionnaire Evidence]] and [[Open Questions]] retain that gap.
+The source constructs an instrument; it is not a connected record of a live form. Interpretation needs deployed form identity, instrument revision, actual settings and linkage to the export (inferred; `docs/evidence/questionnaire.md: Collection and analysis`). [[Questionnaire Evidence]] and [[Evaluation#Evidence to collect]] retain that gap.
 
 The instrument asks about barriers, useful outcomes, indispensable actions and simplification/failure expectations. Stated willingness to try a future prototype is not adoption or an observed usability result (`docs/evidence/questionnaire.md: Questions and intended use`). [[User Research]] routes direct discussions; [[Project Scope]] keeps demand provisional. [[Project Tooling]] separates research collection from the product runtime.

@@ -43,7 +43,7 @@ The diagram section below distinguishes intended views from deployed ownership a
 
 The routes have no account authentication or per-user authorization, and opaque UUIDs confer no ownership guarantee (`api.py: create_app`; `store.py: _SCHEMA`). One process owns the SQLite queue, artifacts and startup interruption recovery. Adding workers, an external queue or shared ownership invalidates the assumption that every processing row at startup belongs to an interrupted former owner (`store.py: JobStore.__init__`). [[Job Store]] owns transaction and migration hazards.
 
-The default database path is relative to the launch directory; select a deliberate workspace through [[Configuration]] (`config.py: Settings.database`). [[Idempotency]] keys are scoped to that workspace, without a user/project namespace (`store.py: _SCHEMA`). Authentication, owned projects and wider deployment remain proposed in `docs/architecture.md: How it works`; [[Decisions]] records alternatives and [[Open Questions]] retains ownership/retention choices.
+The default database path is relative to the launch directory; select a deliberate workspace through [[Configuration]] (`config.py: Settings.database`). [[Idempotency]] keys are scoped to that workspace, without a user/project namespace (`store.py: _SCHEMA`). Authentication, owned projects and wider deployment remain proposed in `docs/architecture.md: How it works`; [[Decisions]] records alternatives and defers accounts, ownership and retention until after the MVP ([[Decisions#MVP decisions (2026-12-08)]]).
 
 ## Diagram views and maintenance
 

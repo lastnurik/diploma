@@ -19,7 +19,7 @@ The evidence note distinguishes the questionnaire from the separate criterion fo
 
 The intended learning concerns indispensable player actions, recognizable endings, tolerance for changed mechanics and workflow recovery (`docs/evidence/relevance.md: What must be learned next`). [[Story Fidelity]] supplies the proposed review vocabulary; [[Literature]] supplies adjacent design hypotheses.
 
-[[Open Questions]] retains recruitment, participant provenance and direct-input questions. [[Project Scope]] records relayed guidance and missing artifact review.
+[[Evaluation#Evidence to collect]] lists the recruitment, participant-provenance and direct-input records still needed. [[Project Scope]] records relayed guidance and missing artifact review.
 
 ## Current evidence boundary
 

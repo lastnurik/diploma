@@ -21,4 +21,4 @@ Request validation still runs before replay. Store replay then precedes generati
 
 Replay compares saved story text exactly. A version-one replay must omit `storyId`, matching its original creation request; adding the returned ID changes the submission identity. Later-version replays require the saved story ID. HTTP passes saved whitespace unchanged, while fixture matching strips it (`store.py: JobStore.enqueue`, `worker.py: WorkerGateway.generate`).
 
-Keys are unique in the workspace with no expiry or per-user namespace in the store. Introducing retention, ownership or terminal-job retry must revisit that scope (`store.py: _SCHEMA, JobStore.enqueue`). [[Architecture]] explains the current trust boundary; [[Open Questions]] retains future retention and retry decisions.
+Keys are unique in the workspace with no expiry or per-user namespace in the store. Introducing retention, ownership or terminal-job retry must revisit that scope (`store.py: _SCHEMA, JobStore.enqueue`). [[Architecture]] explains the current trust boundary; Retention, ownership and automatic retry are post-MVP ([[Decisions#MVP decisions (2026-12-08)]]).

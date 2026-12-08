@@ -24,4 +24,4 @@ The implemented persistence model is one jobs table, not the separate accounts/p
 
 `VerifiedGame` carries bytes and hash from validation to storage; it is not another persisted table (`validation.py: VerifiedGame`, `store.py: JobStore.publish`). [[Game Validation]] explains the evidence that creates it.
 
-Accounts, projects and per-user ownership are intended wider-platform models (proposed; `docs/architecture.md: How it works`). [[Requirements]] records that scope; [[Open Questions]] retains migration and ownership decisions.
+Accounts, projects and per-user ownership are intended wider-platform models (proposed; `docs/architecture.md: How it works`). [[Requirements]] records that scope; Accounts and per-user ownership are deferred until after the MVP ([[Decisions#MVP decisions (2026-12-08)]]).

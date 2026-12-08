@@ -24,4 +24,4 @@ The progress screens use the older generating/validating design, so copy and nav
 
 ## Control alignment
 
-The storyboard proposes WASD/arrows plus E and keyboard dialogue selection, while the game contract requires cardinal movement via arrows and labeled object-action buttons (`prototype/index.html: #play`; `contracts/game-spec/README.md: Coordinates, state and rules`). Copying the storyboard controls directly would not establish a matching interpreter. [[Browser Runtime]] owns rule/control implementation; [[Open Questions]] keeps control alignment open.
+The storyboard proposes WASD/arrows plus E and keyboard dialogue selection, while the game contract requires cardinal movement via arrows and labeled object-action buttons (`prototype/index.html: #play`; `contracts/game-spec/README.md: Coordinates, state and rules`). Copying the storyboard controls directly would not establish a matching interpreter. [[Browser Runtime]] owns rule/control implementation; The MVP keeps the contract's controls and allows only one-to-one keyboard aliases; dialogue selection is out ([[Decisions#MVP decisions (2026-12-08)]]).

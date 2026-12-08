@@ -21,7 +21,7 @@ The public lifecycle is `queued → processing → ready | failed | unverified`.
 ## Gotchas
 
 - `ENDING_UNVERIFIED` has two origins: worker-reported exhaustion without a candidate, and the platform's own search exhaustion. The same stored terminal state does not identify which checker stopped (`worker.py: WorkerGateway.generate`, `validation.py: ArtifactValidator._check_reachability`). [[Game Validation]] explains what each outcome proves.
-- Startup changes processing rows to failed with `JOB_INTERRUPTED`, preserving queued and terminal rows. There is no persisted attempt count or retry lineage (`store.py: JobStore.__init__, _SCHEMA`). Automatic retry and repair are absent; [[Open Questions]] holds their design.
+- Startup changes processing rows to failed with `JOB_INTERRUPTED`, preserving queued and terminal rows. There is no persisted attempt count or retry lineage (`store.py: JobStore.__init__, _SCHEMA`). Automatic retry is deferred past the MVP and repair belongs to the generation service ([[Decisions#MVP decisions (2026-12-08)]]).
 - [[Idempotency]] replay returns the latest existing state, even terminal failure. Regeneration creates a new job/version, using a fresh key or no key. Neither operation is an automatic retry (`store.py: JobStore.enqueue`).
 - Changes to stored fields also affect explicit row projection, dataclass construction and API serialization. Storage `failure` becomes public `error`; artifact bytes are in `spec` and are excluded from the snapshot (`store.py: _JOB_COLUMNS, Job, Job.view`).
 - New creation SQL does not migrate existing workspaces. [[Job Store]] owns the explicit upgrade path and legacy compatibility (`store.py: JobStore.__init__`).

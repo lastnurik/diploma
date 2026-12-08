@@ -29,7 +29,7 @@ The proof is existential in the implemented finite model. It does not show every
 - The search budget is not a whole-job wall-clock deadline. [[Configuration]] connects that budget to HTTP timing without treating them as equivalent (`config.py: Settings`; `worker.py: WorkerGateway._call`).
 - [[Contract Loading]] rejects ambiguous JSON before schema validation and preserves exact numeric values. Replacing its parser can change accepted coordinates (`contracts.py: strict_json, _integer`).
 
-[[Backend Tests]] identifies mutation and fail-closed checks. [[Open Questions]] records the undecided winning-witness and browser-equivalence work.
+[[Backend Tests]] identifies mutation and fail-closed checks. The MVP will return the winning action sequence as evaluation data so the browser can replay it; not yet implemented ([[Decisions#MVP decisions (2026-12-08)]]).
 
 ## Status evidence
 

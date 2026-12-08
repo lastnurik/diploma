@@ -14,7 +14,7 @@ revision: 7779c1daf7c06083bf2d374e251ea8e522eb6904
 
 # Existing Systems
 
-The repository records a 22 October 2026 desk review of official documentation using nine shared criteria: natural-language input, control, browser output, actions, ending, validation, transparency, recovery and versions. It is neither hands-on reliability testing nor a fresh product audit. Undocumented in inspected pages means unknown, not absent; different output formats make a simple total ranking misleading (inferred; `docs/existing-systems.md: Existing Systems Comparison`; `docs/existing-systems/criteria-and-system-1.md: Selection and comparison method`). [[Open Questions]] owns freshness, unknown internal guarantees and hands-on comparison gaps.
+The repository records a 22 October 2026 desk review of official documentation using nine shared criteria: natural-language input, control, browser output, actions, ending, validation, transparency, recovery and versions. It is neither hands-on reliability testing nor a fresh product audit. Undocumented in inspected pages means unknown, not absent; different output formats make a simple total ranking misleading (inferred; `docs/existing-systems.md: Existing Systems Comparison`; `docs/existing-systems/criteria-and-system-1.md: Selection and comparison method`). [[Evaluation#Evidence to collect]] lists the freshness and hands-on recheck.
 
 ## Rosebud
 

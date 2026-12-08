@@ -32,7 +32,7 @@ The local backend accepts stories, persists jobs and publishes independently val
 | Component | State | Owner | Main gap | Note |
 | --- | --- | --- | --- | --- |
 | Story API | built | platform/backend | Trusted local workspace; richer form input needs alignment | [[Story API]] — implemented submission/status contract and checks |
-| Job persistence/runner | partial | platform/backend | No generation retry budget or attempt history | [[Job Store]] and [[Job Runner]] — durable transitions and orchestration |
+| Job persistence/runner | partial | platform/backend | No story/version listing or stored-input read for R-10/R-11 | [[Job Store]] and [[Job Runner]] — durable transitions and orchestration |
 | Worker gateway | built | platform/backend | Real-worker run evidence remains separate from adapter tests | [[Worker Gateway]] — fixture/HTTP protocol boundary |
 | Game validation | built | generation/validation | No retained witness or browser-rule equivalence evidence | [[Game Validation]] — finite-model publication gate |
 | Game-spec contract | built | generation/validation + team | Producer/runtime integration and owner review remain | [[Game Spec]] — executable schema, rules and fixture checks |
