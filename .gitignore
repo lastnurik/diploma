@@ -24,3 +24,7 @@ docs/evidence/raw/
 docs/evidence/contacts/
 *.log
 .DS_Store
+
+# Per-user Obsidian layout and graph controls; shared vault settings stay visible.
+vault/.obsidian/workspace*.json
+vault/.obsidian/graph.json

@@ -1,0 +1,550 @@
+<title>GameGen Architecture and PRD</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Public+Sans:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: single reading column with a left table of contents on wide screens; tile-grid motif from the game's 16x16 scene. */
+:root {
+  --bg: #f6f8f7;
+  --surface: #ffffff;
+  --fg: #17211f;
+  --muted: #56635f;
+  --line: #d9e1de;
+  --accent: #0f6e68;
+  --accent-soft: #e0f0ee;
+  --built: #1d7a4a;  --built-bg: #e3f3ea;
+  --planned: #946200; --planned-bg: #fbf0d9;
+  --gap: #a2352c;   --gap-bg: #f8e4e1;
+  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Public Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101615; --surface: #172020; --fg: #e4ebe9; --muted: #9aaaa6; --line: #2a3634;
+    --accent: #5cc5bb; --accent-soft: #173431;
+    --built: #6fd39b; --built-bg: #173222; --planned: #e5b456; --planned-bg: #33290f; --gap: #f08a7f; --gap-bg: #3a1c19;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101615; --surface: #172020; --fg: #e4ebe9; --muted: #9aaaa6; --line: #2a3634;
+  --accent: #5cc5bb; --accent-soft: #173431;
+  --built: #6fd39b; --built-bg: #173222; --planned: #e5b456; --planned-bg: #33290f; --gap: #f08a7f; --gap-bg: #3a1c19;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 64px;
+}
+.shell { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 48px; }
+@media (max-width: 900px) { .shell { grid-template-columns: minmax(0, 1fr); gap: 0; } nav.toc { display: none; } }
+nav.toc { position: sticky; top: env(safe-area-inset-top, 0px); align-self: start; padding-top: 40px; font-size: 14px; }
+nav.toc p { font-family: var(--font-mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 18px 0 6px; }
+nav.toc a { display: block; color: var(--muted); text-decoration: none; padding: 3px 0 3px 10px; border-left: 2px solid var(--line); }
+nav.toc a:hover, nav.toc a:focus-visible { color: var(--accent); border-left-color: var(--accent); outline: none; }
+main { min-width: 0; }
+header.hero { padding-block: 48px 28px; border-bottom: 1px solid var(--line); position: relative; }
+.tiles { display: grid; grid-template-columns: repeat(8, 14px); gap: 3px; margin-bottom: 22px; }
+.tiles span { width: 14px; height: 14px; border-radius: 2px; background: var(--line); }
+.tiles span.w { background: var(--accent); }
+.tiles span.k { background: var(--planned); }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin: 0 0 8px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; line-height: 1.15; margin: 0; }
+h1 { font-size: clamp(30px, 5vw, 46px); font-weight: 700; letter-spacing: -.01em; }
+h2 { font-size: 28px; font-weight: 700; margin-top: 56px; padding-top: 8px; }
+h3 { font-size: 19px; font-weight: 500; margin-top: 30px; }
+.part { font-family: var(--font-mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-top: 64px; padding-top: 16px; border-top: 3px solid var(--fg); }
+p, li { max-width: 70ch; }
+.lede { font-size: 18px; color: var(--muted); margin-top: 14px; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 18px; font-size: 14px; color: var(--muted); }
+.meta b { color: var(--fg); font-weight: 600; }
+code, .mono { font-family: var(--font-mono); font-size: .86em; }
+code { background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.chip { display: inline-block; font-family: var(--font-mono); font-size: 11px; letter-spacing: .04em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; font-weight: 500; white-space: nowrap; vertical-align: 2px; }
+.chip.built { color: var(--built); background: var(--built-bg); }
+.chip.planned { color: var(--planned); background: var(--planned-bg); }
+.chip.gap { color: var(--gap); background: var(--gap-bg); }
+.legend { display: flex; flex-wrap: wrap; gap: 10px 18px; font-size: 14px; color: var(--muted); margin-top: 14px; }
+.callout { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--planned); padding: 14px 18px; border-radius: 4px; margin-top: 22px; max-width: 78ch; }
+.callout p { margin: 0; }
+figure { margin: 22px 0 0; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 18px; overflow-x: auto; }
+figure pre.mermaid { margin: 0; background: transparent; display: flex; justify-content: center; min-width: 560px; }
+figcaption { font-size: 13px; color: var(--muted); margin-top: 12px; max-width: 80ch; }
+.table-wrap { overflow-x: auto; margin-top: 18px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; min-width: 640px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+th { font-family: var(--font-mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 500; background: var(--bg); }
+tr:last-child td { border-bottom: 0; }
+td:first-child { font-family: var(--font-mono); font-size: 13px; white-space: nowrap; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 18px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 16px 18px; min-width: 0; }
+.panel h4 { margin: 0 0 6px; font-family: var(--font-display); font-size: 16px; font-weight: 500; }
+.panel p, .panel ul { margin: 0; font-size: 14.5px; }
+.panel ul { padding-left: 18px; }
+ul.tight li { margin: 4px 0; }
+a { color: var(--accent); }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+footer { margin-top: 64px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+html { scroll-behavior: smooth; }
+</style>
+
+<div class="shell">
+<nav class="toc" aria-label="Contents">
+  <p>Part I · Product</p>
+  <a href="#problem">Problem and users</a>
+  <a href="#goals">Goals and non-goals</a>
+  <a href="#usecases">Use cases</a>
+  <a href="#functional">Functional requirements</a>
+  <a href="#quality">Quality requirements</a>
+  <a href="#metrics">Success measures</a>
+  <a href="#roadmap">Roadmap</a>
+  <p>Part II · Architecture</p>
+  <a href="#context">System context</a>
+  <a href="#components">Components</a>
+  <a href="#flow">Request-to-play flow</a>
+  <a href="#lifecycle">Job lifecycle</a>
+  <a href="#data">Data model</a>
+  <a href="#gamespec">Game Spec v0.1.0</a>
+  <a href="#validation">Validation gates</a>
+  <a href="#trust">Trust boundaries</a>
+  <a href="#config">Configuration and limits</a>
+  <a href="#open">Open questions</a>
+</nav>
+
+<main>
+<header class="hero">
+  <div class="tiles" aria-hidden="true">
+    <span class="w"></span><span></span><span></span><span></span><span></span><span></span><span></span><span class="k"></span>
+    <span class="w"></span><span class="w"></span><span class="w"></span><span></span><span></span><span class="w"></span><span class="w"></span><span class="w"></span>
+  </div>
+  <p class="eyebrow">Astana IT University · SE-2417 diploma project</p>
+  <h1>AI-Assisted Browser Game Generation</h1>
+  <p class="lede">Product requirements and technical architecture for a platform that turns a user-written storyline into a short, playable 2D browser game with meaningful actions and a reachable ending.</p>
+  <div class="meta">
+    <span><b>Team</b> Almadi Madiuly (frontend, UX) · Zhaksylyk Aldiyar (platform) · Yessengeldi Nurgeldi (AI generation)</span>
+    <span><b>Supervisor</b> Shyngys Alshynov</span>
+    <span><b>Period</b> Oct 2026 – May 2027</span>
+    <span><b>Source revision</b> <span class="mono">aaf45e4</span></span>
+  </div>
+  <div class="legend">
+    <span><span class="chip built">Built</span> implemented in <code>backend/</code> or <code>contracts/</code></span>
+    <span><span class="chip planned">Planned</span> proposed, not yet implemented</span>
+    <span><span class="chip gap">Gap</span> known missing piece or unresolved decision</span>
+  </div>
+</header>
+
+<div class="callout">
+  <p><b>Where things stand.</b> The local platform API (FastAPI + SQLite), the three contracts (Story API, AI worker, Game Spec) and a static UX storyboard exist. The real AI generator and the browser game runtime are not built yet, so no request-to-play flow has been demonstrated end to end. Requirements below describe the intended product; they have not been validated with users.</p>
+</div>
+
+<!-- ================= PART I ================= -->
+<p class="part">Part I · Product requirements</p>
+
+<h2 id="problem">Problem and users</h2>
+<p>People with an original game idea or story often lack the programming and engine skills to turn it into something playable. The hard technical problem is converting an underspecified narrative into a consistent model of game state, player actions, progression rules and an ending that can actually be reached, while keeping the story recognizable.</p>
+<div class="grid2">
+  <div class="panel"><h4>Primary user: the author</h4><p>Someone without game-development experience: a story writer, an educator preparing a classroom activity, or a member of a small creative team. One actor in the first version; account roles are not decided.</p></div>
+  <div class="panel"><h4>Secondary user: the player</h4><p>Whoever opens the generated game in a browser. Often the author, checking the result. Needs clear controls, visible goal and an explicit ending.</p></div>
+  <div class="panel"><h4>Evidence status <span class="chip gap">Gap</span></h4><p>User needs are hypotheses. The 142-record questionnaire has unverified provenance, and the required 3–5 direct user discussions have not been recorded.</p></div>
+</div>
+
+<h2 id="goals">Goals and non-goals</h2>
+<div class="grid2">
+  <div class="panel">
+    <h4>Goals for the first playable slice</h4>
+    <ul class="tight">
+      <li>Accept a story and return a traceable job immediately.</li>
+      <li>Generate a game inside a bounded mechanic set: move, inspect, collect, interact, choose.</li>
+      <li>Publish only games whose winning ending is proven reachable.</li>
+      <li>Play the exact validated version in the browser, to an ending.</li>
+      <li>Disclose every simplification of the requested mechanics.</li>
+    </ul>
+  </div>
+  <div class="panel">
+    <h4>Non-goals for now</h4>
+    <ul class="tight">
+      <li>Platformers, racing, card games or physics mechanics.</li>
+      <li>Multiple scenes, custom art or external assets.</li>
+      <li>Running model-generated JavaScript.</li>
+      <li>Multi-user accounts, sharing and hosting at scale.</li>
+      <li>Claiming a success rate before measured evaluation.</li>
+    </ul>
+  </div>
+</div>
+
+<h2 id="usecases">Use cases</h2>
+<p>The normal path is UC-01 → UC-05. UC-06 returns to an earlier version; UC-07 revises and retries. Generation, validation and publication are system responsibilities, not author actions.</p>
+<figure>
+<pre class="mermaid">
+flowchart LR
+  A(["Author"])
+  subgraph P["GameGen platform"]
+    direction TB
+    UC1["UC-01 Enter or revise storyline, genre, goal, main action"]
+    UC2["UC-02 Submit once, get project version and job"]
+    UC3["UC-03 Follow generation status and safe failures"]
+    UC4["UC-04 Review result and disclosed simplifications"]
+    UC5["UC-05 Play the ready version to an ending"]
+    UC6["UC-06 Browse projects and versions"]
+    UC7["UC-07 Edit and regenerate as a new linked version"]
+  end
+  A --- UC1
+  A --- UC2
+  A --- UC3
+  A --- UC4
+  A --- UC5
+  A --- UC6
+  A --- UC7
+  UC1 -.-> UC2 -.-> UC3 -.-> UC4 -.-> UC5
+  UC3 -. failed .-> UC7 -.-> UC2
+  UC6 -. reopen .-> UC5
+</pre>
+<figcaption>Use-case view. Dashed arrows show the expected order. Screens SCR-1 to SCR-5 in <code>prototype/</code> storyboard these steps statically.</figcaption>
+</figure>
+
+<h2 id="functional">Functional requirements</h2>
+<p>Must = needed for the first integrated request-to-playable-game slice. The status column reflects the current repository, not the target.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>ID</th><th>Requirement</th><th>Acceptance (abridged)</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td>R-01 Must</td><td>Author enters a story with genre intent, goal and main action.</td><td>Valid input is preserved; invalid fields show a correction.</td><td><span class="chip planned">Planned</span> API accepts story text only</td></tr>
+<tr><td>R-02 Must</td><td>Submission creates a traceable version and an async job.</td><td>Returns stable IDs and <code>queued</code> without waiting; a retried request does not duplicate the job.</td><td><span class="chip built">Built</span> <code>Idempotency-Key</code> replay</td></tr>
+<tr><td>R-03 Must</td><td>Client shows real generation state and safe failures.</td><td>Reload reads persisted state; failed output has no Play link.</td><td><span class="chip built">Built</span> API side · UI <span class="chip planned">Planned</span></td></tr>
+<tr><td>R-04 Must</td><td>AI extracts intent, objective and actions, mapped to the supported set.</td><td>Structured record per prompt, or a reasoned failure.</td><td><span class="chip planned">Planned</span></td></tr>
+<tr><td>R-05 Must</td><td>AI produces a versioned Game Spec with scene, entities, rules, ending.</td><td>Validator resolves start, references, effects, win predicate.</td><td><span class="chip built">Built</span> schema + validator · generator <span class="chip planned">Planned</span></td></tr>
+<tr><td>R-06 Must</td><td>Unsupported mechanics are simplified openly, only if the story stays recognizable.</td><td>Result lists request, replacement, reason; bad substitution fails.</td><td><span class="chip planned">Planned</span> <code>simplifications</code> field exists</td></tr>
+<tr><td>R-07 Must</td><td>Validate schema, references, semantics, content; bounded repair.</td><td>Invalid fixtures fail with codes; unrepairable result never publishes.</td><td><span class="chip built">Built</span> validation · repair <span class="chip gap">Gap</span></td></tr>
+<tr><td>R-08 Must</td><td>A ready game has a reachable ending.</td><td>Finite search finds a winning path; timeout becomes <code>unverified</code>.</td><td><span class="chip built">Built</span> backend search · browser walkthrough <span class="chip planned">Planned</span></td></tr>
+<tr><td>R-09 Must</td><td>Browser runtime plays the exact validated version.</td><td>Game starts, actions change state, ending appears.</td><td><span class="chip planned">Planned</span></td></tr>
+<tr><td>R-10 Must</td><td>Catalogue of projects, versions, failures and earlier results.</td><td>New attempt preserves the old one; earlier ready version loads.</td><td><span class="chip gap">Gap</span> no list endpoint</td></tr>
+<tr><td>R-11 Must</td><td>Revise and regenerate as a new linked version.</td><td>New version/job; old result unchanged.</td><td><span class="chip built">Built</span> same <code>storyId</code>, new key</td></tr>
+<tr><td>R-12 Must</td><td>Traceable errors and history across the async boundary.</td><td>No silently stuck or double-published versions.</td><td><span class="chip built">Built</span> conditional state writes</td></tr>
+<tr><td>R-13 Should</td><td>Explain supported actions and next steps when uncertain.</td><td>User walkthrough finds controls and recovery.</td><td><span class="chip planned">Planned</span></td></tr>
+</tbody></table></div>
+
+<h2 id="quality">Quality requirements</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>ID</th><th>Requirement</th><th>How it is checked</th></tr></thead>
+<tbody>
+<tr><td>Q-01 Must</td><td>Model output is untrusted data; only validated data reaches a fixed runtime.</td><td>Unknown operations and unsafe assets rejected; no generated script executed; strings rendered as text.</td></tr>
+<tr><td>Q-02 Must</td><td>Jobs and publication are version-consistent and recoverable.</td><td>Duplicate event gives one terminal outcome; older versions immutable.</td></tr>
+<tr><td>Q-03 Must</td><td>Inputs, output size, retries and checks are bounded.</td><td>Boundary and timeout fixtures end in a stable status.</td></tr>
+<tr><td>Q-04 Must</td><td>Authoring screens work at 375, 768, 1280 px and by keyboard.</td><td>Manual viewport and keyboard pass.</td></tr>
+<tr><td>Q-05 Should</td><td>Status changes are announced to assistive technology.</td><td>Screen-reader walkthrough.</td></tr>
+<tr><td>Q-06 Must</td><td>Local setup is reproducible by any team member.</td><td>Clean setup from README runs services and tests.</td></tr>
+<tr><td>Q-07 Must</td><td>Results are traceable without committing secrets or stories.</td><td>Prompt ID, model config, validation outcome and artifact hash recorded.</td></tr>
+<tr><td>Q-08 Must</td><td>Quality is reported with separate denominators.</td><td>Validity, launch, main actions, ending and fidelity counted separately on a fixed corpus.</td></tr>
+</tbody></table></div>
+
+<h2 id="metrics">Success measures</h2>
+<p>Each generated game is scored along a funnel. A stage counts only if every earlier stage passed, and failures are reported rather than excluded. No target percentages are set until the fixed evaluation corpus (<code>tests/evaluation-prompts.md</code>) has been run.</p>
+<figure>
+<pre class="mermaid">
+flowchart LR
+  S["Story from fixed corpus"] --> V["Valid Game Spec"] --> L["Launches in browser"] --> M["Main actions change state"] --> E["Ending reached"] --> F["Story recognizable<br/>(human rubric)"]
+</pre>
+<figcaption>Evaluation funnel (Q-08). Simplification fidelity is judged by a reviewer against the original story.</figcaption>
+</figure>
+
+<h2 id="roadmap">Roadmap</h2>
+<figure>
+<pre class="mermaid">
+gantt
+  dateFormat YYYY-MM-DD
+  axisFormat %b %Y
+  section Analysis
+  Proposal, research, diagrams, static UX      :done, a1, 2026-10-01, 2026-10-31
+  User input, mechanic set, contracts          :active, a2, 2026-11-01, 2026-12-31
+  section Build
+  AI generation, validation, browser play      :b1, 2027-01-01, 2027-03-31
+  section Evaluate
+  Corpus evaluation, defects, final demo       :c1, 2027-04-01, 2027-05-31
+</pre>
+<figcaption>Provisional stages from the proposal. The local platform API and contracts landed ahead of the January build stage.</figcaption>
+</figure>
+
+<!-- ================= PART II ================= -->
+<p class="part">Part II · Technical architecture</p>
+
+<h2 id="context">System context</h2>
+<p>Three owned components and one optional external service. The platform is the only component that can mark a game as ready.</p>
+<figure>
+<pre class="mermaid">
+flowchart LR
+  Author(["Author / player"])
+  subgraph GG["GameGen"]
+    Client["Browser client<br/>authoring UI + 2D runtime<br/>(Almadi)"]
+    Platform["Platform API<br/>stories, jobs, validation, artifacts<br/>(Aldiyar)"]
+    Worker["Generation worker<br/>story to Game Spec<br/>(Nurgeldi)"]
+  end
+  LLM[("External model provider<br/>untrusted output")]
+  Author -->|writes story, plays game| Client
+  Client -->|"HTTPS JSON /api/v1"| Platform
+  Platform -->|"POST worker contract v1"| Worker
+  Worker -->|"prompt, story only"| LLM
+</pre>
+<figcaption>Context view. The worker gets no database access or publish rights; the model sees only the story and generation instructions.</figcaption>
+</figure>
+
+<h2 id="components">Components</h2>
+<p>Inside the platform, one Uvicorn process owns one SQLite database. An in-process runner polls the queue, calls the worker through a gateway, and publishes only after independent validation.</p>
+<figure>
+<pre class="mermaid">
+flowchart TB
+  subgraph FE["Browser client"]
+    UI["Authoring UI<br/>story form, status, catalogue"]:::planned
+    RT["Game runtime<br/>interprets Game Spec"]:::planned
+  end
+  subgraph BE["Platform API · Python 3.11, FastAPI"]
+    API["Story API<br/>api.py create_app"]:::built
+    Store["Job store<br/>store.py JobStore"]:::built
+    Runner["Job runner<br/>worker.py JobRunner"]:::built
+    GW["Worker gateway<br/>worker.py WorkerGateway"]:::built
+    Val["Artifact validator<br/>validation.py"]:::built
+    DB[("SQLite<br/>workspace.sqlite")]:::built
+  end
+  subgraph AI["Generation service"]
+    Gen["Generation worker<br/>HTTP /generate"]:::planned
+    Stub["Stub mode<br/>Lighthouse Key fixture"]:::built
+  end
+  Contracts[["contracts/<br/>story-api · ai-worker · game-spec"]]:::built
+  UI -->|"POST stories, GET jobs"| API
+  RT -->|"GET artifacts/{id}/game"| API
+  API --> Store --> DB
+  Runner -->|claim_next, publish, fail| Store
+  Runner --> GW
+  GW -->|http mode| Gen
+  GW -->|stub mode| Stub
+  Runner --> Val
+  Contracts -.-> API
+  Contracts -.-> GW
+  Contracts -.-> Val
+  Contracts -.-> RT
+  classDef built fill:#e3f3ea,stroke:#1d7a4a,color:#17211f
+  classDef planned fill:#fbf0d9,stroke:#946200,color:#17211f,stroke-dasharray:5 3
+</pre>
+<figcaption>Component view. Green = built at <span class="mono">aaf45e4</span>; dashed amber = planned. The proposal also names PostgreSQL, RabbitMQ and private artifact storage for a later deployment; none is installed.</figcaption>
+</figure>
+
+<div class="grid2">
+  <div class="panel"><h4>Story API <span class="chip built">Built</span></h4><p><code>POST /api/v1/stories</code> → 202 + <code>Location</code><br><code>GET /api/v1/jobs/{jobId}</code><br><code>GET /api/v1/artifacts/{id}/game</code> (exact bytes + ETag)<br>Swagger UI at <code>/swagger-ui.html</code>. Errors are RFC-style problem objects.</p></div>
+  <div class="panel"><h4>Job runner <span class="chip built">Built</span></h4><p>Single async loop: claim the oldest queued job, call the gateway, validate in a thread, publish or fail with a code. Polls every 0.2 s by default.</p></div>
+  <div class="panel"><h4>Worker gateway <span class="chip built">Built</span></h4><p>Modes <code>disabled</code>, <code>stub</code>, <code>http</code>. Checks request/result schemas, echoed identity, content type, size and SHA-256 of <code>specJson</code>.</p></div>
+  <div class="panel"><h4>Validator <span class="chip built">Built</span></h4><p>JSON Schema, then semantic checks, then a bounded breadth-first search over (cell, flags) states for a winning path.</p></div>
+</div>
+
+<h2 id="flow">Request-to-play flow</h2>
+<figure>
+<pre class="mermaid">
+sequenceDiagram
+  autonumber
+  actor A as Author
+  participant C as Browser client
+  participant P as Platform API
+  participant DB as SQLite
+  participant R as Job runner
+  participant W as Generation worker
+  participant M as Model provider
+  A->>C: Write story, submit
+  C->>P: POST /api/v1/stories (Idempotency-Key)
+  P->>DB: insert job QUEUED
+  P-->>C: 202 jobId, storyId, version, status queued
+  loop poll
+    C->>P: GET /api/v1/jobs/{jobId}
+    P-->>C: queued / processing
+  end
+  R->>DB: claim_next (QUEUED to PROCESSING)
+  R->>W: POST generate {jobId, storyId, version, specVersion, story}
+  W->>M: prompt with story
+  M-->>W: untrusted text
+  W-->>R: candidate {specJson, sha256} or failed / unverified
+  R->>R: check envelope + hash, validate schema, rules, reachability
+  alt all checks pass
+    R->>DB: publish (PROCESSING to READY, store exact bytes)
+  else any check fails
+    R->>DB: fail with code (FAILED or UNVERIFIED)
+  end
+  C->>P: GET /api/v1/jobs/{jobId}
+  P-->>C: ready + artifact.gameUrl, sha256
+  C->>P: GET /api/v1/artifacts/{id}/game
+  P-->>C: exact validated bytes, ETag = sha256
+  C->>A: Runtime renders scene, player acts, ending shown
+</pre>
+<figcaption>Steps 1–20 run today with the stub worker. The real worker, model call and browser runtime (steps 9–11 and 21) are planned.</figcaption>
+</figure>
+
+<h2 id="lifecycle">Job lifecycle</h2>
+<figure>
+<pre class="mermaid">
+stateDiagram-v2
+  [*] --> queued: POST /stories
+  queued --> processing: runner claims
+  processing --> ready: validated and published
+  processing --> failed: error code
+  processing --> unverified: ENDING_UNVERIFIED
+  processing --> failed: JOB_INTERRUPTED on restart
+  ready --> [*]
+  failed --> [*]
+  unverified --> [*]
+</pre>
+<figcaption>Implemented states. Generation and validation share <code>processing</code>; the older design names <code>generating</code> and <code>validating</code>, and the API is authoritative. Terminal writes only match processing rows, so a job cannot be published twice. Regeneration creates a new job and version; there is no automatic retry.</figcaption>
+</figure>
+
+<div class="table-wrap"><table>
+<thead><tr><th>Code</th><th>Origin</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>WORKER_UNAVAILABLE</td><td>Gateway</td><td>Mode disabled, connection refused or non-200 reply.</td></tr>
+<tr><td>WORKER_TIMEOUT</td><td>Gateway</td><td>Whole call exceeded the timeout (60 s default).</td></tr>
+<tr><td>WORKER_OUTPUT_INVALID</td><td>Gateway</td><td>Bad JSON, content type, encoding, size or schema.</td></tr>
+<tr><td>RESULT_MISMATCH</td><td>Gateway / runner</td><td>Echoed identity, spec version or SHA-256 does not match.</td></tr>
+<tr><td>GENERATION_FAILED, UNSUPPORTED_STORY, UNSAFE_CONTENT</td><td>Worker</td><td>Handled generation failure, mapped to a public message.</td></tr>
+<tr><td>ENDING_UNVERIFIED</td><td>Worker or validator</td><td>Search limit reached before a win was found. Play is withheld.</td></tr>
+<tr><td>DEMO_STORY_UNSUPPORTED</td><td>Stub</td><td>Stub mode accepts only the C01 calibration story.</td></tr>
+<tr><td>JOB_INTERRUPTED</td><td>Store startup</td><td>Process stopped while the job was processing.</td></tr>
+</tbody></table></div>
+
+<h2 id="data">Data model</h2>
+<p>One table holds the story, the job state and, once ready, the exact artifact bytes. Database CHECK constraints keep the states honest: ready rows must have artifact fields; failed and unverified rows must have a failure code and no artifact.</p>
+<figure>
+<pre class="mermaid">
+erDiagram
+  STORY_VERSION ||--|| JOB : "one job per version"
+  JOB ||--o| ARTIFACT : "only when READY"
+  STORY_VERSION {
+    string story_id "author's story, many versions"
+    int version "increments on regeneration"
+    text story "original input, preserved"
+  }
+  JOB {
+    string job_id PK
+    string status "QUEUED PROCESSING READY FAILED UNVERIFIED"
+    string spec_version "0.1.0"
+    string failure "code, terminal failures only"
+    datetime created_at
+    datetime updated_at
+  }
+  ARTIFACT {
+    string artifact_id
+    string sha256 "hash of exact bytes"
+    string source "demo-fixture or worker"
+    blob spec "validated Game Spec bytes"
+  }
+</pre>
+<figcaption>Logical view of the single <code>jobs</code> table in <code>store.py</code>. Byte identity holds from gateway hash through validation, storage and download; reserializing the JSON would break it. At most 32 active jobs.</figcaption>
+</figure>
+
+<h2 id="gamespec">Game Spec v0.1.0</h2>
+<p>The shared contract between generator, validator and runtime. One top-down grid scene, boolean flags, five action kinds and an explicit win. The runtime supplies visuals by entity <code>kind</code> and tile type; there are no external assets.</p>
+<figure>
+<pre class="mermaid">
+classDiagram
+  class GameSpec {
+    schemaVersion
+    title
+    premise
+    genreIntent
+    goal
+    instructions
+    initialFlags : up to 8 boolean flags
+    simplifications : list
+  }
+  class Scene {
+    tiles : up to 16 x 16 grid
+    startCell : [x, y]
+  }
+  class Entity {
+    id
+    kind : prop, item, character
+    label
+    cell : [x, y]
+    collectedFlag : items only
+  }
+  class Action {
+    id
+    kind : inspect, collect, interact, choose
+    label
+    target : entity id
+    requires : flags
+    sets : flags
+    text
+  }
+  class Endings {
+    win : when flags, text
+    lose : optional
+  }
+  GameSpec *-- Scene
+  GameSpec *-- "1..*" Entity
+  GameSpec *-- "1..*" Action
+  GameSpec *-- Endings
+  Action --> Entity : target
+</pre>
+<figcaption>Movement in four directions is built in, so it is not an action. Worked example: <i>The Lighthouse Key</i>. Inspect the boat → collect the key → unlock the door → win.</figcaption>
+</figure>
+
+<h2 id="validation">Validation gates</h2>
+<p>A worker reply is a candidate, never permission to publish. Each gate must pass in order.</p>
+<figure>
+<pre class="mermaid">
+flowchart LR
+  In["Worker reply"] --> G1{"Envelope<br/>JSON, schema, ≤400 KB"}
+  G1 -->|ok| G2{"Identity echo<br/>job, story, version"}
+  G2 -->|ok| G3{"SHA-256 of<br/>specJson bytes"}
+  G3 -->|ok| G4{"Game Spec schema<br/>≤64 KB"}
+  G4 -->|ok| G5{"Semantics<br/>refs, flags, cells"}
+  G5 -->|ok| G6{"Reachability search<br/>≤131,072 states"}
+  G6 -->|win found| OK(["READY"])
+  G6 -->|limit hit| UV(["UNVERIFIED"])
+  G1 -->|no| X(["FAILED"])
+  G2 -->|no| X
+  G3 -->|no| X
+  G4 -->|no| X
+  G5 -->|no| X
+</pre>
+<figcaption>Gates 1–3 live in <code>WorkerGateway.generate</code>; gates 4–6 in <code>ArtifactValidator.verify</code>. The search proves one winning path exists; it does not yet keep that path as a witness for the browser to replay.</figcaption>
+</figure>
+
+<h2 id="trust">Trust boundaries</h2>
+<div class="grid2">
+  <div class="panel"><h4>Model output is data</h4><p>The runtime interprets a fixed set of actions and never executes generated code. All player-facing strings are rendered as plain text.</p></div>
+  <div class="panel"><h4>Worker is outside the trust line</h4><p>It returns a candidate over HTTP with a bearer token; it cannot write to the database. Remote workers must use HTTPS; plain HTTP is allowed only on loopback.</p></div>
+  <div class="panel"><h4>Single trusted workspace</h4><p>No authentication or per-user ownership yet. The API binds to 127.0.0.1. One process per database. <span class="chip gap">Gap</span> before any shared deployment.</p></div>
+  <div class="panel"><h4>Bounded everything</h4><p>Request body 64 KB, worker reply 400 KB, Game Spec 64 KB, 16×16 grid, 8 flags, 32 active jobs, 60 s worker timeout, search limit.</p></div>
+</div>
+
+<h2 id="config">Configuration and limits</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Variable</th><th>Default</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td>GAMEGEN_WORKER_MODE</td><td><code>disabled</code></td><td><code>stub</code> uses the Lighthouse Key fixture; <code>http</code> calls the real worker.</td></tr>
+<tr><td>GAMEGEN_WORKER_URL</td><td>—</td><td>Full endpoint. HTTPS, or HTTP on loopback only.</td></tr>
+<tr><td>GAMEGEN_WORKER_TOKEN</td><td>—</td><td>Optional bearer token sent to the worker.</td></tr>
+<tr><td>GAMEGEN_WORKER_TIMEOUT_SECONDS</td><td>60</td><td>Whole worker call, up to 180.</td></tr>
+<tr><td>GAMEGEN_SEARCH_LIMIT</td><td>131,072</td><td>States the reachability search may visit.</td></tr>
+<tr><td>GAMEGEN_DATABASE</td><td><code>backend/.gamegen/workspace.sqlite</code></td><td>SQLite file; one Uvicorn process per file.</td></tr>
+<tr><td>GAMEGEN_POLL_SECONDS</td><td>0.2</td><td>Runner idle poll interval.</td></tr>
+</tbody></table></div>
+<p>Toolchain: Python 3.11+, FastAPI, Uvicorn, httpx, jsonschema, SQLite, managed with <code>uv</code>; tests with pytest. Browser runtime technology (Phaser is a candidate) is not yet chosen.</p>
+
+<h2 id="open">Open questions</h2>
+<ul class="tight">
+  <li><b>Retry design.</b> Attempt counting, eligible failure codes, crash recovery, and how retry differs from model repair and deliberate regeneration.</li>
+  <li><b>Richer input.</b> R-01 wants genre, goal and main action fields; the API accepts story text only.</li>
+  <li><b>Catalogue.</b> No endpoint lists projects or versions, and job status does not return the saved story for an edit form.</li>
+  <li><b>Winning witness.</b> How validation keeps a winning path and proves the browser rules match it.</li>
+  <li><b>Deployment.</b> Auth, ownership, retention, migration and whether PostgreSQL and a broker are needed.</li>
+  <li><b>Schema evolution.</b> Which older Game Spec versions stay playable after runtime changes.</li>
+  <li><b>Provider.</b> Which model provider, and its data-handling policy.</li>
+  <li><b>Evidence.</b> Direct user discussions, supervisor artifact review and a measured corpus run.</li>
+</ul>
+
+<footer>
+  Sources: <code>README.md</code>, <code>docs/proposal.md</code>, <code>docs/requirements.md</code>, <code>docs/use-cases.md</code>, <code>docs/architecture.md</code>, <code>contracts/</code>, <code>backend/gamegen_backend/</code> and <code>vault/</code> at revision aaf45e4. Implemented status was read from source; no tests were run for this page.
+</footer>
+</main>
+</div>
