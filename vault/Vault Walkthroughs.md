@@ -24,7 +24,7 @@ source:
   - "AGENTS.md: Start every new chat here, Keep project memory reliable"
 status: inferred
 reviewed: 2026-12-08
-revision: 7779c1daf7c06083bf2d374e251ea8e522eb6904
+revision: 9a8cf9d1adf82e9fc9826a11ad281df4bccad6fc
 ---
 
 # Vault Walkthroughs
@@ -102,3 +102,7 @@ The local hook remains opt-in until each developer runs the setup command in roo
 
 
 The bootstrap was also exercised with two scratch Git trees (no commits): the first tracked snapshot returned **11 stale errors, 0 warnings**, reflecting newly tracked/changed cited files; recording that snapshot in topic revisions and taking a metadata-only follow-up returned **0 errors, 0 warnings**. This predicts the initial CI requirement rather than claiming a hosted run. The real checkout’s normal, stale and strict changed checks all pass before the user commits.
+
+## Project-state walkthrough — 2026-12-08
+
+Task: "what should the frontend work on next?" Notes-only route: root `AGENTS.md` step 2 → [[Index#Status]] (authoring interface and browser runtime proposed) → [[Index#Decided, not built]] (Phaser fixture proof of concept, runtime safety policy, hint-field form, version-list consumer) → [[Browser Runtime]] and [[Authoring Interface]] for hazards; the tracker for who is already working on it. Source comparison: `api.py: create_app` has no version-list or saved-input route and `v1.openapi.json: /components/schemas/StoryInput` has no hint fields, matching the list. Before this change the decided-but-unbuilt work was only in [[Decisions]] and owning notes, and root instructions did not name the Status table as project state; root `AGENTS.md`, [[Index]] and `vault/AGENTS.md` now do. No new omission found.

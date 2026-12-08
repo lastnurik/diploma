@@ -31,10 +31,10 @@ The local backend accepts stories, persists jobs and publishes independently val
 
 | Component | State | Owner | Main gap | Note |
 | --- | --- | --- | --- | --- |
-| Story API | built | platform/backend | Trusted local workspace; richer form input needs alignment | [[Story API]] — implemented submission/status contract and checks |
+| Story API | built | platform/backend | Version list, saved-input read and author hint fields decided, not built | [[Story API]] — implemented submission/status contract and checks |
 | Job persistence/runner | partial | platform/backend | No story/version listing or stored-input read for R-10/R-11 | [[Job Store]] and [[Job Runner]] — durable transitions and orchestration |
 | Worker gateway | built | platform/backend | Real-worker run evidence remains separate from adapter tests | [[Worker Gateway]] — fixture/HTTP protocol boundary |
-| Game validation | built | generation/validation | No retained witness or browser-rule equivalence evidence | [[Game Validation]] — finite-model publication gate |
+| Game validation | built | generation/validation | Winning-path return decided, not built; no browser-rule equivalence evidence | [[Game Validation]] — finite-model publication gate |
 | Game-spec contract | built | generation/validation + team | Producer/runtime integration and owner review remain | [[Game Spec]] — executable schema, rules and fixture checks |
 | AI generation service | proposed | generation/validation | Real model pipeline, repair and run provenance | [[AI Generation]] — intended producer obligations |
 | Authoring interface | proposed | frontend/UX | Static storyboard only; live form/progress/Play integration | [[Authoring Interface]] — intended client and API gaps |
@@ -43,6 +43,19 @@ The local backend accepts stories, persists jobs and publishes independently val
 | User research evidence | partial | team | Export provenance and qualifying direct discussions | [[User Research]] — instrument and evidence boundaries |
 
 States: **built** = implemented and covered by backend tests; **partial** = some implementation with the named gap; **proposed** = documented intent only; **missing** = required outcome with neither design nor code. States describe the named boundary, not approval or complete product delivery. [[Project Scope#Ownership]] maps owner areas to people and shared responsibilities.
+
+## Decided, not built
+
+Work that [[Decisions#MVP decisions (2026-12-08)]] settled but the code does not yet contain. Remove an item in the change that lands it, and update its Status row.
+
+- **Shutdown drain fix** (backend): wait for the in-flight thread call before closing the store. [[Job Runner]]
+- **Version list and saved-input read routes** (backend, frontend review): R-10/R-11 reads in the Story API contract. [[Story API]]
+- **Optional author hint fields** (team): genre intent, goal and main action in the Story API input and worker request. [[Authoring Interface]]
+- **Winning-path return** (generation): the validator returns its winning action sequence for browser replay. [[Game Validation]]
+- **Phaser fixture proof of concept** (frontend): the engine confirmation gate, with PixiJS 8 as fallback. [[Browser Runtime]]
+- **Runtime safety policy** (frontend): text-only rendering and a same-origin CSP without inline script or `eval`. [[Browser Runtime]]
+- **Per-branch corpus annotations** (team): list each required route so evaluation can play every one. [[Story Fidelity]]
+- **Provider vendor and model** (generation): choose within the decided policy; still an [[Open Questions]] entry. [[AI Generation]]
 
 ## Start by role
 
