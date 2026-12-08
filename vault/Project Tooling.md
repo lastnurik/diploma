@@ -8,7 +8,6 @@ source:
   - "pyproject.toml: project.dependencies"
   - "scripts/check_vault.py: check, changed_paths, check_changes, reviewed_notes, main"
   - ".githooks/pre-commit: checker"
-  - ".github/workflows/vault.yml: jobs:"
   - "backend/tests/test_check_vault.py: VaultCheckerTest"
   - "AGENTS.md: Local hook setup"
 status: verified
@@ -32,6 +31,6 @@ The stdlib checker runs structural/source checks and couples changed non-vault s
 
 Every developer’s agent verifies `core.hooksPath` and sets it to `.githooks` before edits or commits, following the canonical root instruction imported by Claude (`AGENTS.md: Local hook setup`). The local Git setting is per checkout; tracking the hook alone does not enable it on another developer’s machine.
 
-The workflow checks full history on PRs and pushes to the recorded default branch `pre-defense-draft`. PR comparisons use `origin/<base>` and read review trailers from the event’s body as data; push comparisons use the previous SHA, falling back to working-tree coupling on a first push with no predecessor (`.github/workflows/vault.yml: jobs:`). Checkout v4 and setup-python v5 are pinned as requested; Python 3.11 runs the checker and stdlib tests. Local YAML/script validation does not establish a successful hosted run.
+There is no GitHub workflow. It was removed on 2026-12-08 because per-file coupling and revision bookkeeping failed routine pushes; vault checks now run only through the local hook and manual checker runs, so nothing on GitHub catches a commit made without the hook.
 
 Historical `--stale` compares each note’s recorded revision to HEAD. When a commit adds or changes cited files, older note revisions can become stale; after verifying that committed snapshot, record its hash in the affected notes and make a revision follow-up before pushing. A `Vault-Reviewed` acknowledgement satisfies coupling only, not historical staleness. In future source-change PRs, the same source-commit then note-revision follow-up avoids a self-referential hash. [[Vault Walkthroughs]] records tests and these remaining operating limits.

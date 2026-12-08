@@ -21,7 +21,7 @@ The script builds a local workbook from task, dependency and migration constants
 - Reopening the saved workbook checks structure and formula text. It does not calculate formula results; the script requests recalculation on load (`generate_project_backlog.py: build`).
 - Migration labels such as Created and intended YouTrack actions are local snapshot text, not network mutations or current issue evidence (`generate_project_backlog.py: MIGRATION, build`). The tracker section below owns that distinction.
 
-The workbook's stated source-of-truth workflow and definition of done are planning intent, not a recorded team agreement (proposed; `generate_project_backlog.py: build`, How to Use sheet). [[Project Scope]] records ownership for shared-plan discussion; The live tracker is the authority for task state; the workbook is a planning snapshot ([[Decisions#MVP decisions (2026-12-08)]]).
+The workbook's stated source-of-truth workflow and definition of done are planning intent, not a recorded team agreement (proposed; `generate_project_backlog.py: build`, How to Use sheet). [[Project Scope]] records ownership for shared-plan discussion; the live tracker is the authority for task state; the workbook is a planning snapshot ([[Decisions#MVP decisions (2026-12-08)]]).
 
 ## Tracker relationship
 
