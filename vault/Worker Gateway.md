@@ -13,7 +13,7 @@ source:
   - "backend/tests/test_backend.py: test_http_worker_exposes_processing_and_publishes_exact_artifacts_per_version, test_negative_http_worker_results_never_publish"
 status: verified
 reviewed: 2026-12-08
-revision: aaf45e40f1e2ef63e9d251637e5bd9883d000ba1
+revision: 7779c1daf7c06083bf2d374e251ea8e522eb6904
 ---
 
 # Worker Gateway

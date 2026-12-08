@@ -13,7 +13,7 @@ source:
   - "AGENTS.md: Local hook setup"
 status: verified
 reviewed: 2026-12-08
-revision: aaf45e40f1e2ef63e9d251637e5bd9883d000ba1
+revision: 7779c1daf7c06083bf2d374e251ea8e522eb6904
 ---
 
 # Project Tooling
@@ -34,4 +34,4 @@ Every developer’s agent verifies `core.hooksPath` and sets it to `.githooks` b
 
 The workflow checks full history on PRs and pushes to the recorded default branch `pre-defense-draft`. PR comparisons use `origin/<base>` and read review trailers from the event’s body as data; push comparisons use the previous SHA, falling back to working-tree coupling on a first push with no predecessor (`.github/workflows/vault.yml: jobs:`). Checkout v4 and setup-python v5 are pinned as requested; Python 3.11 runs the checker and stdlib tests. Local YAML/script validation does not establish a successful hosted run.
 
-Historical `--stale` compares each note’s recorded revision to HEAD. The first commit adding the checker and other currently untracked cited files will make their older note revisions stale; after verifying that committed snapshot, record its hash in the affected notes and make a metadata follow-up before pushing. A `Vault-Reviewed` acknowledgement satisfies coupling only, not historical staleness. In future source-change PRs, the same source-commit then note-revision follow-up avoids a self-referential hash. [[Vault Walkthroughs]] records tests and these remaining operating limits.
+Historical `--stale` compares each note’s recorded revision to HEAD. When a commit adds or changes cited files, older note revisions can become stale; after verifying that committed snapshot, record its hash in the affected notes and make a revision follow-up before pushing. A `Vault-Reviewed` acknowledgement satisfies coupling only, not historical staleness. In future source-change PRs, the same source-commit then note-revision follow-up avoids a self-referential hash. [[Vault Walkthroughs]] records tests and these remaining operating limits.

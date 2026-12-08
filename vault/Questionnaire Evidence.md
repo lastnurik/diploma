@@ -7,7 +7,7 @@ source:
   - "tools/create-google-survey.gs: createCreatorSurvey"
 status: inferred
 reviewed: 2026-12-08
-revision: aaf45e40f1e2ef63e9d251637e5bd9883d000ba1
+revision: 7779c1daf7c06083bf2d374e251ea8e522eb6904
 ---
 
 # Questionnaire Evidence

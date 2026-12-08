@@ -9,7 +9,7 @@ source:
   - "backend/tests/test_backend.py: test_canonical_openapi_and_worker_examples_and_local_swagger, test_validation_of_schema_references_rules_and_lose_precedence"
 status: verified
 reviewed: 2026-12-08
-revision: aaf45e40f1e2ef63e9d251637e5bd9883d000ba1
+revision: 7779c1daf7c06083bf2d374e251ea8e522eb6904
 ---
 
 # Game Spec

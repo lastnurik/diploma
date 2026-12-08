@@ -19,7 +19,7 @@ source:
   - "docs/architecture-and-prd.html: id=\"gamespec\", id=\"components\", id=\"flow\", id=\"functional\""
 status: verified
 reviewed: 2026-12-08
-revision: aaf45e40f1e2ef63e9d251637e5bd9883d000ba1
+revision: 7779c1daf7c06083bf2d374e251ea8e522eb6904
 ---
 
 # Architecture
@@ -53,4 +53,4 @@ Authorized-ready delivery is intended; current reads gate on ready and digest wi
 
 ## Architecture and PRD summary
 
-The untracked `docs/architecture-and-prd.html` is a secondary presentation of the proposal and source at aaf45e4, not a new contract or execution record (`docs/architecture-and-prd.html: Source revision`). Use canonical code/contracts and the owning notes for behavior. The summary says five action kinds although movement is built-in and only four object-action kinds exist; its search-state account omits `has_action`. It labels sequence steps as running today without execution evidence, and R-11/R-12 built labels overstate predecessor linkage/history/recovery (`docs/architecture-and-prd.html: id="gamespec", id="components", id="flow", id="functional"`; `validation.py: ArtifactValidator._check_reachability`; `store.py: _SCHEMA, JobStore._next_version`). Reconcile this secondary summary in architecture-document work; its labels do not override source. This vault cites the HTML only for that alignment issue; the HTML was left unchanged.
+The `docs/architecture-and-prd.html` summary is a secondary presentation of the proposal and source at aaf45e4, not a new contract or execution record (`docs/architecture-and-prd.html: Source revision`). Use canonical code/contracts and the owning notes for behavior. The summary says five action kinds although movement is built-in and only four object-action kinds exist; its search-state account omits `has_action`. It labels sequence steps as running today without execution evidence, and R-11/R-12 built labels overstate predecessor linkage/history/recovery (`docs/architecture-and-prd.html: id="gamespec", id="components", id="flow", id="functional"`; `validation.py: ArtifactValidator._check_reachability`; `store.py: _SCHEMA, JobStore._next_version`). Reconcile this secondary summary in architecture-document work; its labels do not override source. This vault cites the HTML only for that alignment issue; the HTML was left unchanged.
